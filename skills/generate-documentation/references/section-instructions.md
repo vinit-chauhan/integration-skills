@@ -1,7 +1,13 @@
 # Section instructions
 
 Per-section requirements. Each section lists what to write, its required
-subsections, and which `service_info.md` sections to read for it.
+subsections, and which research brief sections to read for it.
+
+The "Research brief sections" lines name sections of the brief written by
+`research-integration`. They apply when a brief is available. When there
+is none, the matching section of the existing README is the vendor
+knowledge source. Anything the brief lists under "8. Open Questions and
+Gaps" is unconfirmed: do not state it as fact.
 
 The section structure comes from `package-docs-readme.md.tmpl`. Generate
 the seven `##` sections in the order below. Do not add, rename, or reorder
@@ -19,8 +25,9 @@ the seven `##` sections in the order below. Do not add, rename, or reorder
 
 ## 1. Overview
 
-`service_info.md` sections: Compatibility, Common use cases, Data types
-collected.
+Research brief sections: 1.1 What is it?, 1.3 Data generated, 2.1
+Recommended method, 3.1 Connection and authentication (for the API or
+product version).
 
 - Write one or two sentences only, summarizing what data the integration
   collects. Use the form: "The {Title} integration for Elastic enables
@@ -40,7 +47,9 @@ Required subsections:
 
 ## 2. What data does this integration collect?
 
-`service_info.md` sections: Data types collected, Common use cases.
+Research brief sections: 1.3 Data generated, 4.2 Event types, 7.2 Data
+streams. Describe only the data streams the package ships, which can
+differ from the ones the brief recommends.
 
 - List the specific data types collected (logs, metrics, traces) as
   bullets with brief descriptions.
@@ -56,7 +65,9 @@ Required subsection:
 
 ## 3. What do I need to use this integration?
 
-`service_info.md` sections: Vendor prerequisites, Elastic prerequisites.
+Research brief sections: 2.3 Vendor-side setup required, 3.1 Connection
+and authentication (credentials, scopes, permissions), 6.3 Deployment
+notes.
 
 - List all prerequisites needed before installation.
 - Group them under `###` headings by category. Example structure:
@@ -76,8 +87,10 @@ Required subsection:
 
 ## 4. How do I deploy this integration?
 
-`service_info.md` sections: Vendor set up steps, Vendor set up resources,
-Kibana set up steps, Validation steps.
+Research brief sections: 2.3 Vendor-side setup required, 3.1 Connection
+and authentication, 3.5 Reference documentation, 6.3 Deployment notes.
+Take the Kibana configuration options from the package manifests, not
+from the brief's "6. Configuration Plan".
 
 Required subsections, in this order:
 
@@ -101,9 +114,10 @@ Required subsections, in this order:
     configuration where they apply.
   - For alternative methods use headings (`#### For syslog collection`),
     not bold text.
-  - End with `#### Vendor resources`, listing the links from the
-    `service_info.md` "Vendor set up resources" section. Omit this
-    subsection if there are no vendor setup links.
+  - End with `#### Vendor resources`, listing the vendor setup links
+    from the research brief's "3.5 Reference documentation" table or
+    from the existing README. Omit this subsection if there are no
+    vendor setup links.
 - `### Set up steps in Kibana`
   - Elastic-side configuration: find the integration in Kibana, add it,
     configure it.
@@ -127,7 +141,10 @@ Required subsections, in this order:
 
 ## 5. Troubleshooting
 
-`service_info.md` sections: Troubleshooting.
+Research brief sections: 3.1 Connection and authentication (rate limits,
+token lifetime, required permissions), 4.6 Special parsing
+considerations, 6.3 Deployment notes. The brief has no troubleshooting
+section, so write only the issues these sections support.
 
 - Every item must be specific to this integration.
 - Start with this sentence:
@@ -164,8 +181,8 @@ Exclude:
 
 ## 6. Performance and scaling
 
-`service_info.md` sections: Performance and scaling, Scaling and
-performance.
+Research brief sections: 3.1 Connection and authentication (rate
+limits), 3.3 Pagination, 3.4 Time-based filtering, 6.3 Deployment notes.
 
 - Give scaling guidance specific to the inputs this integration uses and
   to sending this data to Elasticsearch. Do not describe the vendor
@@ -181,7 +198,8 @@ performance.
 
 ## 7. Reference
 
-`service_info.md` sections: Vendor resources, Documentation sites.
+Research brief sections: 3.2 Endpoints / data paths, 3.5 Reference
+documentation.
 
 Required subsections:
 

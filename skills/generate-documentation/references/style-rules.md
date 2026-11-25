@@ -87,8 +87,8 @@ Exact subsection names:
   "Collect logs from Cisco ASA via TCP" in `manifest.yml` keeps "via".
   The word choice rules apply to your own prose, not to quoted labels.
 - Take integration labels (input titles, setting titles) from the
-  package manifests, not from `service_info.md` or the existing README,
-  which can be out of date.
+  package manifests, not from the research brief or the existing README,
+  which can differ from what the package defines.
 
 ## Links
 
@@ -98,7 +98,7 @@ These link styles break when the docs are published. Never use them:
   name it without linking: "see the Reference section below".
 - `docs-content://` links. Use full URLs: `https://www.elastic.co/docs/...`.
 
-When you include a URL from vendor documentation or `service_info.md`,
+When you include a URL from the research brief or the existing README,
 copy it exactly. Do not modify, shorten, or rephrase URLs. Do not invent
 URLs.
 
@@ -170,7 +170,7 @@ Other wording rules:
 ## Missing information
 
 Never invent facts, versions, steps, or URLs. If you cannot find the
-information in the package, `service_info.md`, or the existing README,
+information in the package, the research brief, or the existing README,
 write this placeholder so a human can fill it in:
 
 ```markdown

@@ -1,6 +1,6 @@
 ---
 name: generate-documentation
-description: "Use when generating, rewriting, or modifying the README documentation of an Elastic integration package (_dev/build/docs/README.md). Builds package context, writes each template section, and validates the document structure with a static script. Self-contained: needs only the package files and the references bundled with the skill."
+description: "Use when generating, rewriting, or modifying the README documentation of an Elastic integration package (_dev/build/docs/README.md). Builds package context, writes each template section, and validates the document structure with a static script. Takes vendor knowledge from the existing README when updating a package, or from a research-integration brief when documenting a new one."
 license: Apache-2.0
 metadata:
   author: elastic
@@ -10,10 +10,12 @@ metadata:
 # generate-documentation
 
 Generate or modify the documentation of an Elastic integration package,
-following the standard README template. The skill is self-contained: it
-uses only the package files and the references and scripts bundled in
-this directory. It needs no LLM provider configuration and no other
-tooling to generate or validate the document.
+following the standard README template. The skill uses the package
+files, the references and scripts bundled in this directory, and one
+source of vendor knowledge: the existing README when you update a
+package, or the research brief written by `research-integration` when
+you document a new one. It needs no LLM provider configuration and no
+other tooling to generate or validate the document.
 
 ## When to use
 
@@ -29,7 +31,8 @@ Use this skill when tasks include:
 Do not use this skill as the primary guide for:
 - rendering `docs/README.md` from the template (`elastic-package build`,
   see `elastic-package-cli`)
-- researching a vendor product from scratch (`research-integration`)
+- researching a vendor product from scratch (`research-integration`);
+  this skill consumes the research brief, it does not produce one
 - reviewing package quality beyond documentation (`review-integration`)
 - `changelog.yml` entries and version bumps (`package-spec`)
 
@@ -41,6 +44,12 @@ Do not use this skill as the primary guide for:
 | Mode | `rewrite` | `rewrite` regenerates the whole document. `modify` applies a targeted change. |
 | Modification request | none | Required for `modify`. If the user describes a specific change, the mode is `modify`. |
 | Doc file | `README.md` | A filename in `_dev/build/docs/`. Must end in `.md` and contain no path. |
+| Research brief | none | Path to the `research-brief.md` written by `research-integration`, normally `research_results/<product_slug>/research-brief.md`. Expected for a new integration. |
+
+If no research brief was given, look for one at
+`research_results/<product_slug>/research-brief.md` under the repository
+root before you conclude there is none. Do not run `research-integration`
+yourself.
 
 If `_dev/build/docs/` has more than one `.md` file and the user did not
 name one, use `README.md` and say which other files you skipped.
@@ -50,14 +59,13 @@ name one, use `README.md` and say which other files you skipped.
 | File | Purpose |
 |---|---|
 | `references/package-docs-readme.md.tmpl` | The README template. Source of truth for section structure. |
-| `references/section-instructions.md` | What each section must contain and which `service_info.md` sections feed it. |
+| `references/section-instructions.md` | What each section must contain and which research brief sections feed it. |
 | `references/style-rules.md` | Voice, formatting, word choice, and the self-review checklist. |
 | `references/example-fortinet-fortigate.md` | A finished README. Use it for format and level of detail only. |
 | `scripts/validate-readme-structure.sh` | Static structure validator. |
 
 The output is always `<package root>/_dev/build/docs/<doc file>`. Never
-write to `<package root>/docs/`; that directory holds build output and the
-knowledge base.
+write to `<package root>/docs/`; that directory holds build output.
 
 ## Workflow
 
@@ -98,18 +106,30 @@ Do not re-read files per section.
 | Sample event present | `data_stream/<name>/sample_event.json` exists |
 | What the data looks like | `data_stream/<name>/fields/*.yml`, and the sample event |
 | Dashboards | `kibana/dashboard/` |
-| Vendor knowledge | `docs/knowledge_base/service_info.md` |
 | Existing documentation | `_dev/build/docs/<doc file>` |
+| Research brief | The research brief input, if there is one |
 
-`service_info.md` is the authoritative source for vendor-specific content:
-compatibility, prerequisites, vendor setup steps, validation,
-troubleshooting, and links. When it conflicts with anything else, prefer
-it. For a doc file other than `README.md`, look in
-`docs/knowledge_base/<doc file without extension>/service_info.md`.
+Vendor-specific content (compatibility, prerequisites, vendor setup
+steps, validation, troubleshooting, and links) comes from one of two
+sources, depending on the package:
 
-If `service_info.md` does not exist, continue with the package files and
-the existing README, and tell the user at the end that vendor-specific
-sections may contain placeholders.
+- **Existing package.** The existing README is the vendor knowledge
+  source. A scaffolded README that still holds only the template
+  placeholders does not count as existing documentation.
+- **New integration.** The research brief is the vendor knowledge
+  source. Read the brief itself; open its companion files under
+  `references/` only when a section needs detail the brief points to.
+
+When both exist and disagree on a vendor fact, prefer the research
+brief. The package files win over both for anything the package defines:
+configuration options, labels, defaults, inputs, and dataset names. The
+brief describes the planned integration, so its configuration plan and
+data stream list can differ from what was built.
+
+If there is neither a research brief nor an existing README with real
+content, continue with the package files alone, and tell the user at the
+end that vendor-specific sections contain placeholders and that
+`research-integration` can supply the missing knowledge.
 
 For a large `fields.yml`, do not read the whole file. The README lists
 fields through `{{ fields }}`, so you only need the field groups to
@@ -132,11 +152,10 @@ For each section:
 1. Take the section and its subsections from the template.
 2. Apply that section's requirements from
    `references/section-instructions.md`.
-3. Pull the `service_info.md` sections listed for it. If none of them
-   exist, read the whole file.
+3. If there is a research brief, pull the brief sections listed for it.
 4. If the existing README has accurate content for the section, prefer to
    reuse it verbatim, unless it conflicts with the template, the
-   instructions, or the style rules.
+   instructions, the style rules, or the research brief.
 5. Write the complete section, including every subsection the template
    shows. Do not create `###` subsections the template and the section
    instructions do not call for, other than the prerequisite categories
@@ -166,7 +185,8 @@ Rules that apply to every section:
    section header and level, and apply the style rules to the text you
    write.
 
-Read package files and `service_info.md` only as far as the change needs.
+Read package files, and the research brief if one was given, only as far
+as the change needs.
 
 ### 4. Assemble and normalize
 
@@ -229,7 +249,7 @@ fix what you find. Then confirm:
 
 - Dataset names in the Validation subsection match the package.
 - Every configuration option you describe exists in a manifest.
-- Every URL came from `service_info.md`, the existing README, the
+- Every URL came from the research brief, the existing README, the
   template, or a package file.
 
 If you changed the document during self-review, run the validator once
@@ -243,7 +263,8 @@ Tell the user:
 - the final validator summary line, and any findings left open
 - how many `INFORMATION NOT AVAILABLE` placeholders remain, and in which
   sections
-- whether `service_info.md` was found
+- which vendor knowledge source you used: the research brief (with its
+  path), the existing README, both, or neither
 - that `elastic-package build` renders the template into `docs/README.md`
 
 Do not run `elastic-package build`, and do not commit.
